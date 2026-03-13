@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CRAB ANUS FORTUNE QUEST</title>
+<style>
+  body {
+    font-family: "Courier New", monospace;
+    background: #0a1f0a;
+    color: #00ff41;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 {
+    color: #ff0044;
+    text-shadow: 0 0 10px #ff0044;
+  }
+  #game {
+    max-width: 700px;
+    margin: 0 auto;
+    background: #000;
+    border: 3px solid #00ff41;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 30px #00ff41;
+  }
+  #output {
+    min-height: 200px;
+    text-align: left;
+    background: #111;
+    padding: 15px;
+    border: 2px dashed #00ff41;
+    margin: 15px 0;
+    white-space: pre-wrap;
+    font-size: 1.1em;
+  }
+  #stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 15px 0;
+    font-weight: bold;
+  }
+  button {
+    background: #00aa00;
+    color: white;
+    border: 2px solid #00ff41;
+    padding: 12px 24px;
+    margin: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  button:hover {
+    background: #00ff41;
+    color: black;
+    box-shadow: 0 0 15px #00ff41;
+  }
+  #shovel {
+    font-size: 3em;
+    margin: 10px;
+    animation: swing 1.2s infinite alternate;
+  }
+  @keyframes swing {
+    from { transform: rotate(-20deg); }
+    to   { transform: rotate(20deg); }
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h1>CRAB ANUS FORTUNE QUEST</h1>
+  <div id="stats">
+    <span>Depth: <span id="depth">0</span> cm</span>
+    <span>Money: $<span id="money">0</span></span>
+    <span>Health: <span id="health">100</span>%</span>
+    <span>Crab Rage: <span id="rage">0</span>%</span>
+  </div>
+
+  <div id="shovel">🪓</div>
+
+  <div id="output">
+You are Captain Butthole McDiggs.
+The Crab Lord has 1,000,000,000,000,000,000 dollars rammed up his anus.
+You brought your trusty rusty shovel.
+
+Time to dig through the poop mountain.
+  </div>
+
+  <div id="controls">
+    <button onclick="dig(5)">Dig gently (5 cm)</button>
+    <button onclick="dig(15)">Dig like a maniac (15 cm)</button>
+    <button onclick="dig(40)">JAM the shovel in DEEP (40 cm - risky)</button>
+    <button onclick="useLube()" id="lubeBtn">Apply industrial lube (-crab rage)</button>
+    <button onclick="begForMercy()" id="begBtn" class="hidden">Beg the crab to poop it out</button>
+  </div>
+</div>
+
+<script>
+let depth = 0;
+let money = 0;
+let health = 100;
+let rage = 0;
+let totalGoal = 1000000000000000000; // 1 quintillion
+let dugThroughPoop = false;
+
+const goalDepth = 420; // the legendary depth
+
+function updateDisplay() {
+  document.getElementById("depth").textContent = depth;
+  document.getElementById("money").textContent = money.toLocaleString();
+  document.getElementById("health").textContent = health;
+  document.getElementById("rage").textContent = rage;
+
+  if (rage >= 100) {
+    endGame("The crab SNAPPED. Your face is now a crab claw souvenir.\nGAME OVER");
+  }
+  if (health <= 0) {
+    endGame("You passed out from the smell and effort.\nGAME OVER");
+  }
+  if (depth >= goalDepth && !dugThroughPoop) {
+    dugThroughPoop = true;
+    print("\nYou finally break through THE POOP WALL!\nA glittering avalanche of cash begins pouring out...\n");
+    document.getElementById("lubeBtn").classList.add("hidden");
+    document.getElementById("begBtn").classList.remove("hidden");
+  }
+  if (money >= totalGoal) {
+    endGame("YOU DID IT.\nYou are now the richest person to ever fist a crab.\nCONGRATULATIONS, QUINTILLIONAIRE!");
+  }
+}
+
+function print(text) {
+  const out = document.getElementById("output");
+  out.textContent += "\n" + text;
+  out.scrollTop = out.scrollHeight;
+}
+
+function dig(cm) {
+  if (health <= 0 || rage >= 100) return;
+
+  let risk = 0;
+  if (cm === 5)  risk = 3;
+  if (cm === 15) risk = 12;
+  if (cm === 40) risk = 35;
+
+  depth += cm;
+  print(`You dig ${cm} cm deeper...`);
+
+  // Crab gets angrier the deeper you go
+  rage += Math.floor(cm / 3) + Math.floor(Math.random() * 8);
+
+  // Random poop damage
+  if (Math.random() < 0.35) {
+    let dmg = Math.floor(Math.random() * 18) + 5;
+    health -= dmg;
+    print(`→ Splashed by toxic crab poop! -${dmg}% health`);
+  }
+
+  // Money starts appearing after poop wall
+  if (depth >= goalDepth) {
+    let cash = Math.min(
+      Math.floor(Math.random() * 50000000000000000 * (cm / 10)), // big numbers
+      totalGoal - money
+    );
+    if (cash > 0) {
+      money += cash;
+      print(`→ +$${cash.toLocaleString()} recovered!`);
+    }
+  }
+
+  // Very deep = very angry
+  if (depth > 300 && Math.random() < 0.2) {
+    print("The crab starts violently clacking his claws...");
+    rage += 15;
+  }
+
+  updateDisplay();
+}
+
+function useLube() {
+  if (rage <= 0) {
+    print("The crab is already calm... somehow.");
+    return;
+  }
+  let reduced = Math.floor(rage * 0.4) + 10;
+  rage = Math.max(0, rage - reduced);
+  print(`You slather the crab's hole with lube. Rage -${reduced}%`);
+  health -= 3; // slippery hands are tiring
+  updateDisplay();
+}
+
+function begForMercy() {
+  print("You drop to your knees and plead:");
+  print('"Mr. Crab Lord sir... please... just poop out the money..."');
+  
+  if (rage < 30) {
+    print("\nThe crab sighs... a long, wet, horrifying sigh.");
+    print("A tsunami of cash erupts from his anus directly into your face.");
+    money = totalGoal;
+    print("\nHe just... gave it to you.");
+    updateDisplay();
+  } else {
+    print("\nThe crab laughs maniacally and pinches your soul.");
+    health = 0;
+    updateDisplay();
+  }
+}
+
+function endGame(message) {
+  document.getElementById("controls").innerHTML = "";
+  print("\n" + "═".repeat(60));
+  print(message);
+  print("═".repeat(60));
+}
+
+updateDisplay();
+print("→ Type commands or click buttons to begin digging.");
+</script>
+
+</body>
+</html>
